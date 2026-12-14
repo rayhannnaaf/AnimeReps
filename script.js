@@ -2,12 +2,9 @@
 const katalog = document.getElementById("katalog");
 const detail = document.getElementById("detail");
 
-// Fungsi untuk memanggil API (method GET + Client ID di header)
+// Fungsi untuk memanggil API (method GET)
 async function panggilApi(url) {
-    const response = await fetch(url, {
-        method: "GET",
-        headers: { "X-MAL-CLIENT-ID": CLIENT_ID }
-    });
+    const response = await fetch(url, { method: "GET" });
 
     if (!response.ok) {
         throw new Error("Request gagal");
