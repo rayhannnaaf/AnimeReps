@@ -1,16 +1,28 @@
 // Ambil elemen dari HTML
 const katalog = document.getElementById("katalog");
 const detail = document.getElementById("detail");
+const loading = document.getElementById("loading");
+const isiWeb = document.getElementById("isiWeb");
 
 // Fungsi untuk memanggil API (method GET)
 async function panggilApi(url) {
-    const response = await fetch(url, { method: "GET" });
+    // batalkan request kalau terlalu lama (supaya loading tidak menggantung)
+    const kontrol = new AbortController();
+    const timer = setTimeout(function () {
+        kontrol.abort();
+    }, BATAS_WAKTU);
 
-    if (!response.ok) {
-        throw new Error("Request gagal");
+    try {
+        const response = await fetch(url, { method: "GET", signal: kontrol.signal });
+
+        if (!response.ok) {
+            throw new Error("Request gagal");
+        }
+
+        return await response.json();
+    } finally {
+        clearTimeout(timer);
     }
-
-    return await response.json();
 }
 
 // Membuat 1 card anime
@@ -115,4 +127,13 @@ async function lihatDetail(id) {
 }
 
 // Jalankan saat halaman pertama dibuka
-tampilkanKatalog();
+async function mulai() {
+    try {
+        await tampilkanKatalog();        // tunggu data pertama selesai dimuat
+    } finally {
+        loading.classList.add("d-none"); // sembunyikan loading screen
+        isiWeb.hidden = false;           // tampilkan isi web
+    }
+}
+
+mulai();
